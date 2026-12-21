@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Pembelajaran: Peralatan Rumah Tangga</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    header p { font-size: 0.82rem; opacity: 0.92; margin-top: 2px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .section { display: none; animation: fadeIn 0.2s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .icon-wrap {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: #eff6ff;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary);
+    }
+    .card h3 { font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      width: fit-content;
+    }
+    .card p { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .watt { font-size: 0.78rem; font-weight: 600; color: var(--primary-dark); margin-top: auto; }
+
+    /* Demo Simulasi */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 6px; }
+    .panel p.sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sim-row:last-child { border-bottom: none; }
+    .sim-info strong { display: block; font-size: 0.9rem; }
+    .sim-info span { font-size: 0.78rem; color: var(--muted); }
+    .toggle {
+      position: relative; width: 44px; height: 24px;
+      background: #cbd5e1; border-radius: 999px; cursor: pointer; transition: 0.2s; border: none;
+    }
+    .toggle.on { background: var(--success); }
+    .toggle::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .toggle.on::after { left: 23px; }
+    .meter-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .meter-val { font-size: 1.7rem; font-weight: 800; color: var(--primary); }
+    .progress-bar {
+      width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--success); transition: 0.3s; }
+
+    /* Kuis */
+    .quiz-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .quiz-q { font-size: 1rem; font-weight: 600; margin-bottom: 12px; line-height: 1.45; }
+    .opt-btn {
+      display: block; width: 100%; text-align: left;
+      padding: 11px 14px; margin-bottom: 8px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-size: 0.92rem; cursor: pointer; transition: 0.15s;
+    }
+    .opt-btn:hover { background: #f8fafc; }
+    .opt-btn.correct { background: #dcfce7; border-color: var(--success); color: #166534; font-weight: 600; }
+    .opt-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .feedback { font-size: 0.85rem; margin-top: 8px; color: var(--muted); min-height: 20px; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 8px 0 10px; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.74rem; font-weight: 600; cursor: pointer; padding: 2px 14px;
+    }
+    .nav-btn.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Peralatan Rumah Tangga</h1>
+    <p>Media Pembelajaran Interaktif • Materi, Demo &amp; Kuis</p>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: BERANDA / MATERI -->
+    <section id="tab-home" class="section active">
+      <input type="text" id="searchInput" class="search-box" placeholder="Cari peralatan rumah tangga..." />
+      <div class="chips" id="categoryChips"></div>
+      <div class="grid" id="applianceGrid"></div>
+    </section>
+
+    <!-- TAB 2: DEMO / SIMULASI -->
+    <section id="tab-demo" class="section">
+      <div class="panel">
+        <h2>Simulasi Pemakaian Daya Listrik</h2>
+        <p class="sub">Nyalakan peralatan di bawah untuk melihat perkiraan total beban daya (Watt) dan estimasi biaya harian (asumsi 2 jam/hari, Rp1.444/kWh).</p>
+        <div id="simList"></div>
+        <div class="meter-box">
+          <div style="font-size:0.8rem;color:var(--muted);">Total Beban Aktif</div>
+          <div class="meter-val"><span id="totalWatt">0</span> W</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">
+            Estimasi biaya/hari (2 jam): <strong id="estCost">Rp 0</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="powerFill"></div></div>
+          <div id="powerStatus" style="font-size:0.78rem;margin-top:6px;font-weight:600;color:var(--success);">Beban aman (di bawah 900 VA)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LATIHAN / KUIS -->
+    <section id="tab-quiz" class="section">
+      <div class="panel" id="quizBox">
+        <div class="quiz-meta">
+          <span id="quizProgress">Soal 1 / 5</span>
+          <span>Skor Terbaik: <strong id="bestScore">0</strong></span>
+        </div>
+        <div class="quiz-q" id="quizQuestion"></div>
+        <div id="quizOptions"></div>
+        <div class="feedback" id="quizFeedback"></div>
+        <button class="btn-primary" id="nextBtn" style="display:none;">Soal Berikutnya</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-home">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5z"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-demo">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      <span>Demo</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-quiz">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Latihan</span>
+    </button>
+  </nav>
+
+  <script>
+    const appliances = [
+      { id: 1, name: "Penanak Nasi", cat: "Dapur", watt: 400, desc: "Memasak dan menghangatkan nasi secara otomatis.", svg: '<rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 7a4 4 0 0 1 8 0M9 13h6"/>' },
+      { id: 2, name: "Blender", cat: "Dapur", watt: 250, desc: "Menghaluskan bumbu, buah, dan bahan makanan.", svg: '<path d="M7 3h10l-1.5 11h-7L7 3z"/><rect x="6" y="14" width="12" height="7" rx="2"/>' },
+      { id: 3, name: "Kulkas", cat: "Dapur", watt: 120, desc: "Mendinginkan dan mengawetkan makanan agar tahan lama.", svg: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 10h12M9 6v2M9 13v3"/>' },
+      { id: 4, name: "Setrika Listrik", cat: "Kebersihan", watt: 350, desc: "Merapikan pakaian menggunakan panas terkontrol.", svg: '<path d="M3 17h18l-2-7H9l-6 7zM9 10V7h6"/>' },
+      { id: 5, name: "Mesin Cuci", cat: "Kebersihan", watt: 300, desc: "Mencuci dan membilas pakaian secara efisien.", svg: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 7h2"/>' },
+      { id: 6, name: "Kipas Angin", cat: "Pendingin", watt: 50, desc: "Menghasilkan aliran udara untuk menyejukkan ruangan.", svg: '<circle cx="12" cy="10" r="6"/><path d="M12 16v5M8 21h8"/>' }
+    ];
+
+    const categories = ["Semua", ...new Set(appliances.map(a => a.cat))];
+    let activeCat = "Semua";
+
+    function renderChips() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (cat === activeCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { activeCat = cat; renderChips(); renderGrid(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const grid = document.getElementById("applianceGrid");
+      const filtered = appliances.filter(a =>
+        (activeCat === "Semua" || a.cat === activeCat) &&
+        (a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q))
+      );
+      grid.innerHTML = filtered.map(a => `
+        <div class="card">
+          <div class="icon-wrap"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${a.svg}</svg></div>
+          <h3>${a.name}</h3>
+          <span class="badge">${a.cat}</span>
+          <p>${a.desc}</p>
+          <div class="watt">Daya: ~${a.watt} Watt</div>
+        </div>
+      `).join("") || `<p style="color:var(--muted);grid-column:1/-1;">Tidak ada peralatan yang cocok.</p>`;
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderGrid);
+
+    // Demo Simulasi
+    const simState = {};
+    function renderSim() {
+      const wrap = document.getElementById("simList");
+      wrap.innerHTML = appliances.map(a => `
+        <div class="sim-row">
+          <div class="sim-info">
+            <strong>${a.name}</strong>
+            <span>${a.cat} • ${a.watt} Watt</span>
+          </div>
+          <button class="toggle ${simState[a.id] ? "on" : ""}" onclick="toggleSim(${a.id})" aria-label="Toggle ${a.name}"></button>
+        </div>
+      `).join("");
+      updateMeter();
+    }
+
+    window.toggleSim = (id) => {
+      simState[id] = !simState[id];
+      renderSim();
+    };
+
+    function updateMeter() {
+      const total = appliances.reduce((sum, a) => sum + (simState[a.id] ? a.watt : 0), 0);
+      document.getElementById("totalWatt").textContent = total;
+      const kwh = (total / 1000) * 2;
+      const cost = Math.round(kwh * 1444);
+      document.getElementById("estCost").textContent = "Rp " + cost.toLocaleString("id-ID");
+      const pct = Math.min(100, (total / 1300) * 100);
+      const fill = document.getElementById("powerFill");
+      const status = document.getElementById("powerStatus");
+      fill.style.width = pct + "%";
+      if (total <= 900) {
+        fill.style.background = "var(--success)";
+        status.style.color = "var(--success)";
+        status.textContent = "Beban aman (di bawah 900 VA)";
+      } else if (total <= 1200) {
+        fill.style.background = "var(--warning)";
+        status.style.color = "var(--warning)";
+        status.textContent = "Beban sedang — waspada pemakaian bersamaan";
+      } else {
+        fill.style.background = "var(--danger)";
+        status.style.color = "var(--danger)";
+        status.textContent = "Beban tinggi! Risiko listrik turun pada daya 900–1300 VA";
+      }
+    }
+
+    // Kuis
+    const questions = [
+      { q: "Peralatan dapur manakah yang berfungsi menghaluskan bumbu dan buah?", opts: ["Kulkas", "Blender", "Penanak Nasi", "Setrika"], ans: 1, exp: "Blender menggunakan pisau berputar untuk menghaluskan bahan makanan." },
+      { q: "Manakah peralatan dengan perkiraan daya paling hemat pada simulasi?", opts: ["Kipas Angin", "Setrika Listrik", "Penanak Nasi", "Mesin Cuci"], ans: 0, exp: "Kipas angin hanya membutuhkan sekitar 50 Watt." },
+      { q: "Fungsi utama kulkas di rumah tangga adalah...", opts: ["Memasak nasi", "Mendinginkan & mengawetkan makanan", "Merapikan pakaian", "Mencuci baju"], ans: 1, exp: "Kulkas menjaga suhu rendah agar makanan tidak cepat rusak." },
+      { q: "Peralatan yang mengubah energi listrik menjadi energi panas untuk merapikan pakaian adalah...", opts: ["Blender", "Kipas Angin", "Setrika Listrik", "Kulkas"], ans: 2, exp: "Setrika listrik memanfaatkan elemen pemanas untuk melicinkan kain." },
+      { q: "Jika Penanak Nasi (400 W) dan Setrika (350 W) menyala bersamaan, total dayanya adalah...", opts: ["650 W", "700 W", "750 W", "850 W"], ans: 2, exp: "400 W + 350 W = 750 W." }
+    ];
+    let qIdx = 0, score = 0, answered = false;
+    const BEST_KEY = "prt_best_score";
+    function getBest() { return Number(localStorage.getItem(BEST_KEY) || 0); }
+
+    function renderQuiz() {
+      document.getElementById("bestScore").textContent = getBest();
+      const box = document.getElementById("quizBox");
+      if (qIdx >= questions.length) {
+        if (score > getBest()) localStorage.setItem(BEST_KEY, String(score));
+        document.getElementById("bestScore").textContent = getBest();
+        box.innerHTML = `
+          <div style="text-align:center;padding:10px 0;">
+            <h2>Selesai!</h2>
+            <p class="sub" style="margin-top:6px;">Skor kamu: <strong>${score} / ${questions.length}</strong></p>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">Skor terbaik tersimpan: <strong>${getBest()} / ${questions.length}</strong></p>
+            <button class="btn-primary" onclick="restartQuiz()">Ulangi Kuis</button>
+          </div>`;
+        return;
+      }
+      answered = false;
+      const item = questions[qIdx];
+      document.getElementById("quizProgress").textContent = `Soal ${qIdx + 1} / ${questions.length}`;
+      document.getElementById("quizQuestion").textContent = item.q;
+      document.getElementById("quizFeedback").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
+      const optWrap = document.getElementById("quizOptions");
+      optWrap.innerHTML = item.opts.map((o, i) =>
+        `<button class="opt-btn" onclick="selectOpt(${i}, this)">${o}</button>`
+      ).join("");
+    }
+
+    window.selectOpt = (i, el) => {
+      if (answered) return;
+      answered = true;
+      const item = questions[qIdx];
+      const buttons = document.querySelectorAll(".opt-btn");
+      buttons[item.ans].classList.add("correct");
+      if (i === item.ans) {
+        score++;
+        document.getElementById("quizFeedback").textContent = "Benar! " + item.exp;
+      } else {
+        el.classList.add("wrong");
+        document.getElementById("quizFeedback").textContent = "Kurang tepat. " + item.exp;
+      }
+      document.getElementById("nextBtn").style.display = "block";
+    };
+
+    document.getElementById("nextBtn").addEventListener("click", () => { qIdx++; renderQuiz(); });
+    window.restartQuiz = () => {
+      qIdx = 0; score = 0;
+      document.getElementById("quizBox").innerHTML = `
+        <div class="quiz-meta">
+          <span id="quizProgress"></span>
+          <span>Skor Terbaik: <strong id="bestScore"></strong></span>
+        </div>
+        <div class="quiz-q" id="quizQuestion"></div>
+        <div id="quizOptions"></div>
+        <div class="feedback" id="quizFeedback"></div>
+        <button class="btn-primary" id="nextBtn" style="display:none;">Soal Berikutnya</button>`;
+      document.getElementById("nextBtn").addEventListener("click", () => { qIdx++; renderQuiz(); });
+      renderQuiz();
+    };
+
+    // Navigasi Tab
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    renderChips();
+    renderGrid();
+    renderSim();
+    renderQuiz();
+  </script>
+</body>
+</html>
